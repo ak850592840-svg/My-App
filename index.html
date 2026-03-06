@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="Ahmed Manager - تطبيق إدارة الطلاب والمدفوعات">
+    <meta name="keywords" content="طلاب, مدفوعات, إدارة, تطبيق">
+    <meta name="author" content="Ahmed Manager Team">
+    <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Ahmed Manager">
+    <meta name="msapplication-TileColor" content="#4f46e5">
+    <meta name="msapplication-tap-highlight" content="no">
+    <title>Ahmed Manager ✨🤍</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+    <!-- Local Fonts & Icons -->
+    <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Local Libraries -->
+    <script src="assets/js/dexie.min.js"></script>
+    <script src="assets/js/xlsx.full.min.js"></script>
+</head>
+<body>
+
+    <!-- Loader -->
+    <div id="loading">
+        <div class="loader"></div>
+        <p class="loader-text">جاري التحميل...</p>
+    </div>
+
+    <!-- ==================== الهيدر ==================== -->
+    <div class="top-bar">
+        <div class="title-container">
+            <div class="live-clock-container">
+                <div class="live-time" id="live-time">00:00:00</div>
+                <div class="live-date" id="live-date">الأحد ١ يناير ٢٠٢٣</div>
+            </div>
+
+            <span class="star">✨</span>
+            <div class="app-title">Ahmed Manager</div>
+            <span class="heart" onclick="toggleThemeFromHeart()">🤍</span>
+        </div>
+        <div class="top-nav">
+            <div class="t-nav-item active" onclick="nav('dashboard')">
+                <i class="fas fa-chart-pie"></i> الرئيسية
+            </div>
+            <div class="t-nav-item" onclick="nav('payments')">
+                <i class="fas fa-wallet"></i> المدفوعات
+            </div>
+            <div class="t-nav-item" onclick="nav('outstanding')">
+                <i class="fas fa-file-invoice-dollar"></i> البواقي
+            </div>
+            <div class="t-nav-item" onclick="nav('students')">
+                <i class="fas fa-user-graduate"></i> الطلاب
+            </div>
+            <div class="t-nav-item" onclick="nav('months')">
+                <i class="fas fa-calendar-check"></i> الشهور
+            </div>
+            <div class="t-nav-item" onclick="nav('data')">
+                <i class="fas fa-database"></i> البيانات
+            </div>
+        </div>
+    </div>
+
+    <div class="main">
+
+        <!-- ==================== 1. الرئيسية ==================== -->
+        <div id="page-dashboard" class="page active">
+            <div class="page-content">
+                <h2>لوحة القيادة</h2>
+
+                <div class="form-grid" style="margin-bottom: 20px;">
+                    <div class="card" style="margin:0; text-align: center;">
+                        <small style="color: var(--text-light); font-weight: 700;">إجمالي الدخل</small>
+                        <div style="font-size:2rem; font-weight:900; color:var(--primary); margin-top: 10px;" id="dash-total">0 ج</div>
+                    </div>
+                    <div class="card" style="margin:0; text-align: center;">
+                        <small style="color: var(--text-light); font-weight: 700;">دخل اليوم</small>
+                        <div style="font-size:2rem; font-weight:900; color:var(--success); margin-top: 10px;" id="dash-today">0 ج</div>
+                    </div>
+                    <div class="card" style="margin:0; text-align: center;">
+                        <small style="color: var(--text-light); font-weight: 700;">دخل الشهر الحالي</small>
+                        <div style="font-size:2rem; font-weight:900; color:var(--accent); margin-top: 10px;" id="dash-month">0 ج</div>
+                    </div>
+                    <div class="card" style="margin:0; text-align: center;">
+                        <small style="color: var(--text-light); font-weight: 700;">إجمالي العمليات</small>
+                        <div style="font-size:2rem; font-weight:900; color:var(--primary-dark); margin-top: 10px;" id="dash-ops">0</div>
+                    </div>
+                </div>
+
+                <!-- إحصائيات الطلاب -->
+                <div class="card">
+                    <h3><i class="fas fa-users" style="margin-left: 10px;"></i>إحصائيات الطلاب</h3>
+                    <div style="display: flex; justify-content: space-around; text-align: center; flex-wrap: wrap; gap: 20px;">
+                        <div style="min-width: 120px;">
+                            <div style="font-size: 3rem; font-weight: 900; color: var(--primary);" id="students-total-count">0</div>
+                            <div style="color: var(--text-light); font-weight: 700;">إجمالي الطلاب</div>
+                        </div>
+                        <div style="min-width: 120px;">
+                            <div style="font-size: 3rem; font-weight: 900; color: var(--success);" id="students-present-count">0</div>
+                            <div style="color: var(--text-light); font-weight: 700;">طلاب حاضرون</div>
+                        </div>
+                        <div style="min-width: 120px;">
+                            <div style="font-size: 3rem; font-weight: 900; color: var(--danger);" id="students-absent-count">0</div>
+                            <div style="color: var(--text-light); font-weight: 700;">طلاب غائبون</div>
+                        </div>
+                        <div style="min-width: 120px;">
+                            <div style="font-size: 3rem; font-weight: 900; color: var(--warning);" id="students-outstanding-count">0</div>
+                            <div style="color: var(--text-light); font-weight: 700;">طلاب ببواقي</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-calculator" style="margin-left: 10px;"></i>حساب فترة (من - إلى)</h3>
+                    <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+                        <div style="flex:1;"><label style="font-weight:800;">من</label><input type="date" id="calc-from" class="input"></div>
+                        <div style="flex:1;"><label style="font-weight:800;">إلى</label><input type="date" id="calc-to" class="input"></div>
+                        <button class="btn-save" style="width:auto; margin:0; padding: 14px 25px;" onclick="calcRange()">
+                            <i class="fas fa-calculator"></i> احسب
+                        </button>
+                    </div>
+                    <div id="calc-res" class="calc-res" style="display:none;">
+                        <i class="fas fa-coins"></i> <span id="res-txt"></span> ج
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-chart-bar" style="margin-left: 10px;"></i>التقرير الشهري</h3>
+                    <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 10px; padding: 0 15px;">
+                        <div style="font-weight:900; color:var(--primary); text-align:right;">الشهر</div>
+                        <div style="font-weight:900; color:var(--text-light); text-align:center;">العمليات</div>
+                        <div style="font-weight:900; color:var(--text-light); text-align:center;">المبلغ</div>
+                    </div>
+                    <div id="report-list" style="margin-top:10px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 2. المدفوعات ==================== -->
+        <div id="page-payments" class="page">
+            <div class="page-content">
+                <h2><i class="fas fa-wallet" style="margin-left: 10px;"></i>تسجيل المدفوعات</h2>
+
+                <div class="card">
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label><i class="fas fa-user" style="margin-left: 5px;"></i>الطالب</label>
+                            <input type="text" id="p-name" class="input" placeholder="اكتب اسم الطالب..." autocomplete="off" oninput="showStudentList(this.value, 'payments')">
+                            <div id="st-list" class="student-list"></div>
+                        </div>
+                        <div class="input-group">
+                            <label><i class="fas fa-money-bill-wave" style="margin-left: 5px;"></i>المبلغ</label>
+                            <input type="number" id="p-amount" class="input" value="150">
+                        </div>
+                    </div>
+
+                    <div class="form-grid" style="margin-top:15px;">
+                        <div class="input-group">
+                            <label><i class="fas fa-calendar" style="margin-left: 5px;"></i>الشهر</label>
+                            <div style="display: flex; gap: 10px;">
+                                <select id="p-month" class="input" style="flex: 1;" onchange="updateMonthField()">
+                                    <option value="1">يناير/1</option>
+                                    <option value="2">فبراير/2</option>
+                                    <option value="3">مارس/3</option>
+                                    <option value="4">أبريل/4</option>
+                                    <option value="5">مايو/5</option>
+                                    <option value="6">يونيو/6</option>
+                                    <option value="7">يوليو/7</option>
+                                    <option value="8">أغسطس/8</option>
+                                    <option value="9">سبتمبر/9</option>
+                                    <option value="10">أكتوبر/10</option>
+                                    <option value="11">نوفمبر/11</option>
+                                    <option value="12">ديسمبر/12</option>
+                                </select>
+                                <select id="p-year" class="input" style="width: 100px;">
+                                    <!-- سيتم ملؤها ديناميكياً -->
+                                </select>
+                            </div>
+                            <input type="hidden" id="p-ref">
+                        </div>
+                        <div class="input-group">
+                            <label><i class="fas fa-clock" style="margin-left: 5px;"></i>التاريخ</label>
+                            <input type="datetime-local" id="p-time" class="input">
+                        </div>
+                    </div>
+
+                    <button class="btn-save" onclick="addPayment()">
+                        <i class="fas fa-save"></i> حفظ العملية
+                    </button>
+                </div>
+
+                <div class="card" style="padding:0;">
+                    <div style="padding:20px; border-bottom:1px solid var(--border);">
+                        <div class="search-box-container">
+                            <i class="fas fa-search search-box-icon"></i>
+                            <input type="text" id="pay-search" class="search-box" placeholder="ابحث عن طالب أو شهر..." oninput="renderPayments()">
+                            <button class="search-clear" id="pay-search-clear" onclick="clearSearch('pay-search')">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div style="color:var(--text-light); font-size:0.9rem; font-weight:700; margin-top: 10px; text-align: center;">
+                            <i class="fas fa-list"></i> <span id="payments-count">0</span> عملية
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>م</th>
+                                    <th>الطالب</th>
+                                    <th>الشهر</th>
+                                    <th>المبلغ</th>
+                                    <th>وقت الدفع</th>
+                                    <th>حذف</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pay-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 3. البواقي ==================== -->
+        <div id="page-outstanding" class="page">
+            <div class="page-content">
+                <h2><i class="fas fa-file-invoice-dollar" style="margin-left: 10px;"></i>إدارة البواقي</h2>
+
+                <div class="card">
+                    <div class="date-display">
+                        <span>اليوم: <span class="day-name" id="current-day">الثلاثاء</span></span>
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <label style="margin:0; font-weight: 800;">التاريخ:</label>
+                            <input type="date" id="outstanding-date" class="input" style="width: auto; min-width: 150px;" onchange="updateSelectedDate()">
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label><i class="fas fa-user" style="margin-left: 5px;"></i>الطالب</label>
+                            <input type="text" id="outstanding-name" class="input" placeholder="اكتب اسم الطالب..." autocomplete="off" oninput="showStudentList(this.value, 'outstanding')">
+                            <div id="outstanding-list" class="student-list"></div>
+                        </div>
+                        <div class="input-group">
+                            <label><i class="fas fa-money-bill-wave" style="margin-left: 5px;"></i>المبلغ</label>
+                            <input type="number" id="outstanding-amount" class="input" placeholder="أدخل المبلغ...">
+                        </div>
+                    </div>
+
+                    <button class="btn-save" onclick="addOutstanding()">
+                        <i class="fas fa-plus-circle"></i> إضافة باقي
+                    </button>
+                </div>
+
+                <div class="outstanding-stats">
+                    <div class="stat-box">
+                        <div class="stat-value" id="outstanding-total">0</div>
+                        <div class="stat-label">إجمالي البواقي</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="outstanding-count">0</div>
+                        <div class="stat-label">عدد العمليات</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="outstanding-students">0</div>
+                        <div class="stat-label">عدد الطلاب</div>
+                    </div>
+                </div>
+
+                <div class="card" style="padding:0;">
+                    <div style="padding:20px; border-bottom:1px solid var(--border);">
+                        <div class="search-box-container">
+                            <i class="fas fa-search search-box-icon"></i>
+                            <input type="text" id="outstanding-search" class="search-box" placeholder="ابحث عن طالب..." oninput="renderOutstanding()">
+                            <button class="search-clear" id="outstanding-search-clear" onclick="clearSearch('outstanding-search')">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div style="color:var(--text-light); font-size:0.9rem; font-weight:700; margin-top: 10px; text-align: center;">
+                            <i class="fas fa-file-invoice-dollar"></i> <span id="outstanding-total-count">0</span> باقي
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>م</th>
+                                    <th>الطالب</th>
+                                    <th>المبلغ</th>
+                                    <th>التاريخ</th>
+                                    <th>سجل</th>
+                                    <th>حذف</th>
+                                </tr>
+                            </thead>
+                            <tbody id="outstanding-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 4. الطلاب ==================== -->
+        <div id="page-students" class="page">
+            <div class="page-content">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; margin-bottom:20px;">
+                    <h2 style="margin:0;"><i class="fas fa-user-graduate" style="margin-left: 10px;"></i>سجل الطلاب</h2>
+                    <div style="display:flex; gap:10px; align-items:center; flex-wrap: wrap;">
+                        <button class="btn-action" onclick="addStudentMan()">
+                            <i class="fas fa-plus"></i> جديد
+                        </button>
+                        <button class="btn-action" onclick="document.getElementById('imp-file').click()">
+                            <i class="fas fa-file-import"></i> استيراد
+                        </button>
+                        <button class="btn-action" onclick="exportExcel()">
+                            <i class="fas fa-file-export"></i> تصدير
+                        </button>
+                        <input type="file" id="imp-file" hidden accept=".xlsx,.csv" onchange="importData(this)">
+                    </div>
+                </div>
+
+                <!-- البحث -->
+                <div class="card" style="padding: 15px;">
+                    <div class="search-box-container">
+                        <i class="fas fa-search search-box-icon"></i>
+                        <input type="text" id="st-search" class="search-box" placeholder="ابحث عن طالب..." oninput="renderStudents()">
+                        <button class="search-clear" id="st-search-clear" onclick="clearSearch('st-search')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- الفلتر المحسن -->
+                <div class="filter-advanced-container">
+                    <button class="filter-main-button" id="filter-main-button" onclick="toggleFilterDropdown()">
+                        <i class="fas fa-filter"></i>
+                        <span id="current-filter-text">جميع الطلاب</span>
+                    </button>
+
+                    <div class="filter-dropdown" id="filter-dropdown">
+                        <div style="margin-bottom:15px; color:var(--primary); font-weight:800; font-size: 1.1rem;">
+                            <i class="fas fa-sliders-h" style="margin-left: 8px;"></i> اختر نوع الفلتر:
+                        </div>
+                        <button class="filter-option-btn active" onclick="setFilter('all')" data-filter="all">
+                            <i class="fas fa-users"></i> جميع الطلاب
+                        </button>
+                        <button class="filter-option-btn" onclick="setFilter('present')" data-filter="present" style="color:#065f46;">
+                            <i class="fas fa-user-check"></i> الطلاب الحاضرون فقط
+                        </button>
+                        <button class="filter-option-btn" onclick="setFilter('absent')" data-filter="absent" style="color:#991b1b;">
+                            <i class="fas fa-user-slash"></i> الطلاب الغائبون فقط
+                        </button>
+                        <button class="filter-option-btn" onclick="setFilter('outstanding')" data-filter="outstanding" style="color:#92400e;">
+                            <i class="fas fa-file-invoice-dollar"></i> الطلاب ببواقي
+                        </button>
+                    </div>
+
+                    <div class="quick-stats-row">
+                        <div class="quick-stat-box">
+                            <div class="quick-stat-value" id="quick-total" style="color:var(--primary);">0</div>
+                            <div class="quick-stat-label">الكل</div>
+                        </div>
+                        <div class="quick-stat-box">
+                            <div class="quick-stat-value" id="quick-present" style="color:var(--success);">0</div>
+                            <div class="quick-stat-label">حاضرون</div>
+                        </div>
+                        <div class="quick-stat-box">
+                            <div class="quick-stat-value" id="quick-absent" style="color:var(--danger);">0</div>
+                            <div class="quick-stat-label">غائبون</div>
+                        </div>
+                        <div class="quick-stat-box">
+                            <div class="quick-stat-value" id="quick-outstanding" style="color:var(--accent);">0</div>
+                            <div class="quick-stat-label">ببواقي</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="padding:0;">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>م</th>
+                                    <th>الاسم</th>
+                                    <th>تاريخ التسجيل</th>
+                                    <th>الشهور المسددة</th>
+                                    <th>البواقي</th>
+                                    <th>الغياب</th>
+                                    <th>كشف</th>
+                                    <th>حذف</th>
+                                </tr>
+                            </thead>
+                            <tbody id="st-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 5. الشهور المحسنة ==================== -->
+        <div id="page-months" class="page">
+            <div class="page-content">
+                <h2><i class="fas fa-calendar-check" style="margin-left: 10px;"></i>متابعة الشهور</h2>
+
+                <div class="months-tracker-container">
+                    <div class="months-header">
+                        <h3><i class="fas fa-calendar-alt" style="margin-left: 10px;"></i>متابعة حالة دفع الشهور</h3>
+                        <div class="months-controls">
+                            <select id="track-year" class="input" onchange="renderEnhancedMonthsTracker()" style="min-width: 100px;">
+                            </select>
+                            <select id="track-month-specific" class="input" onchange="renderEnhancedMonthsTracker()" style="min-width: 140px;">
+                            </select>
+                        </div>
+
+                        <div class="months-filters">
+                            <button class="month-filter-btn active" onclick="setMonthFilter('all')" data-filter="all">
+                                <i class="fas fa-users"></i> الكل
+                            </button>
+                            <button class="month-filter-btn" onclick="setMonthFilter('paid')" data-filter="paid">
+                                <i class="fas fa-check-circle"></i> دافعين
+                            </button>
+                            <button class="month-filter-btn" onclick="setMonthFilter('unpaid')" data-filter="unpaid">
+                                <i class="fas fa-times-circle"></i> غير دافعين
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="students-cards-grid" id="students-cards-container">
+                    </div>
+
+                    <div class="months-summary-bar" id="months-summary-bar">
+                        <div class="summary-stat">
+                            <div class="summary-stat-value total" id="summary-total">0</div>
+                            <div class="summary-stat-label">الطلاب</div>
+                        </div>
+                        <div class="summary-stat">
+                            <div class="summary-stat-value paid" id="summary-paid">0</div>
+                            <div class="summary-stat-label">دافعين</div>
+                        </div>
+                        <div class="summary-stat">
+                            <div class="summary-stat-value unpaid" id="summary-unpaid">0</div>
+                            <div class="summary-stat-label">غير دافعين</div>
+                        </div>
+                        <div class="summary-stat">
+                            <div class="summary-stat-value amount" id="summary-amount">0 ج</div>
+                            <div class="summary-stat-label">الإيراد</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 6. صفحة البيانات ==================== -->
+        <div id="page-data" class="page">
+            <div class="page-content">
+                <div class="data-main-card">
+                    <h2 style="border:none; text-align:center; margin-bottom:25px; color:var(--primary); font-size: 1.8rem;">
+                        <i class="fas fa-database" style="margin-left:12px;"></i> مركز إدارة البيانات
+                    </h2>
+                    <p style="color:var(--text-light); font-size:1.05rem; line-height:1.7;">
+                        هنا يمكنك إدارة جميع بيانات التطبيق، عمل نسخ احتياطية، واستعادة البيانات في أي وقت.
+                        هذه الصفحة مهمة لحماية بياناتك من الفقدان.
+                    </p>
+                </div>
+
+                <!-- إعدادات كلمة المرور -->
+                <div class="card" style="border: 2px solid var(--primary);">
+                    <h3><i class="fas fa-key" style="margin-left: 10px;"></i> إعدادات كلمة المرور</h3>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label>الباسورد الحالي</label>
+                            <input type="password" id="current-password" class="input" 
+                                   placeholder="أدخل الباسورد الحالي (6 أرقام)" maxlength="6">
+                        </div>
+                        <div class="input-group">
+                            <label>باسورد جديد</label>
+                            <input type="password" id="new-password" class="input" 
+                                   placeholder="أدخل باسورد جديد (6 أرقام)" maxlength="6">
+                        </div>
+                        <div class="input-group">
+                            <label>تأكيد الباسورد</label>
+                            <input type="password" id="confirm-password" class="input" 
+                                   placeholder="أعد إدخال الباسورد الجديد" maxlength="6">
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 15px;">
+                        <button class="btn-action" onclick="changePassword()" style="flex:1; justify-content: center;">
+                            <i class="fas fa-sync-alt"></i> تغيير الباسورد
+                        </button>
+                        <button class="btn-action" onclick="removePassword()" style="flex:1; justify-content: center; background:linear-gradient(135deg, #fee2e2, #fecaca); color:#991b1b;">
+                            <i class="fas fa-trash"></i> إلغاء الباسورد
+                        </button>
+                    </div>
+                    <div id="password-change-result" style="margin-top: 15px; min-height: 24px; text-align: center; font-weight: 700;"></div>
+                </div>
+
+                <!-- إعدادات النسخ الاحتياطي -->
+                <div class="backup-settings">
+                    <h3><i class="fas fa-robot" style="margin-left: 10px;"></i> النسخ الاحتياطي التلقائي</h3>
+
+                    <div class="backup-options-grid">
+                        <div class="backup-option-card">
+                            <div class="backup-option-header">
+                                <i class="fas fa-hdd backup-option-icon"></i>
+                                <div class="backup-option-title">نسخ محلي على الجهاز</div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="auto-backup-local" onchange="toggleLocalAutoBackup()">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div id="local-backup-details" style="display:none; margin-top:15px;">
+                                <div class="form-grid" style="grid-template-columns: 1fr;">
+                                    <div class="input-group">
+                                        <label>التكرار:</label>
+                                        <select id="backup-frequency-local" class="input" onchange="updateBackupSettings()">
+                                            <option value="daily">يومي</option>
+                                            <option value="weekly" selected>أسبوعي</option>
+                                            <option value="monthly">شهري</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label>اليوم:</label>
+                                        <select id="backup-day-local" class="input" onchange="updateBackupSettings()">
+                                            <option value="0">الأحد</option>
+                                            <option value="1">الاثنين</option>
+                                            <option value="2">الثلاثاء</option>
+                                            <option value="3">الأربعاء</option>
+                                            <option value="4">الخميس</option>
+                                            <option value="5">الجمعة</option>
+                                            <option value="6">السبت</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label>الوقت:</label>
+                                        <input type="time" id="backup-time-local" class="input" value="23:00" onchange="updateBackupSettings()">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="backup-option-card">
+                            <div class="backup-option-header">
+                                <i class="fab fa-telegram backup-option-icon" style="color: #0088cc;"></i>
+                                <div class="backup-option-title">نسخ على Telegram</div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="auto-backup-telegram" onchange="toggleTelegramAutoBackup()">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div id="telegram-backup-details" style="display:none; margin-top:15px;">
+                                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                                    <div id="telegram-status-indicator" style="width: 12px; height: 12px; border-radius: 50%; background: var(--danger);"></div>
+                                    <span id="telegram-status-text" style="font-weight: 700;">غير متصل</span>
+                                </div>
+                                <button class="telegram-btn secondary" onclick="configureTelegram()" style="width:100%;">
+                                    <i class="fas fa-cog"></i> إعدادات Telegram
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: var(--bg); padding: 20px; border-radius: 12px; margin-top: 20px; text-align: center;">
+                        <h4 style="color: var(--primary); margin-bottom: 15px; font-size: 1.1rem;">معلومات آخر نسخة احتياطية</h4>
+                        <p id="last-backup-local" style="margin-bottom: 8px; font-weight: 600;">المحلية: لم يتم بعد</p>
+                        <p id="last-backup-telegram" style="font-weight: 600;">Telegram: غير مفعل</p>
+                    </div>
+                </div>
+
+                <!-- Telegram Integration -->
+                <div class="telegram-integration">
+                    <h3><i class="fab fa-telegram"></i> Telegram Integration</h3>
+                    <p style="color: var(--text-light); margin-bottom: 20px; line-height: 1.6;">
+                        احفظ واستعد نسخك الاحتياطية مباشرة على Telegram. تحتاج إلى إعداد بوت Telegram أولاً.
+                    </p>
+
+                    <div style="background: var(--bg); border-radius: 12px; padding: 20px; margin-bottom: 20px;">
+                        <h4 style="color: var(--primary); margin-bottom: 15px;"><i class="fas fa-link" style="margin-left: 8px;"></i> إعدادات الاتصال</h4>
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label>Bot Token</label>
+                                <input type="password" id="telegram-bot-token" class="input" placeholder="أدخل Token البوت..." onchange="saveTelegramSettings()">
+                            </div>
+                            <div class="input-group">
+                                <label>Chat ID</label>
+                                <input type="text" id="telegram-chat-id" class="input" placeholder="أدخل Chat ID..." onchange="saveTelegramSettings()">
+                            </div>
+                        </div>
+                        <button class="telegram-btn primary" onclick="testTelegramConnection()" style="margin-top:15px;">
+                            <i class="fas fa-plug"></i> اختبار الاتصال
+                        </button>
+                    </div>
+
+                    <div class="telegram-buttons">
+                        <button class="telegram-btn primary" onclick="backupToTelegram()">
+                            <i class="fab fa-telegram"></i> حفظ على Telegram
+                        </button>
+                        <button class="telegram-btn secondary" onclick="restoreFromTelegram()">
+                            <i class="fab fa-telegram"></i> استعادة من Telegram
+                        </button>
+                    </div>
+                </div>
+
+                <!-- إحصائيات البيانات -->
+                <div class="data-stats-grid">
+                    <div class="data-stat-card">
+                        <div class="data-stat-icon" style="color:var(--primary);"><i class="fas fa-user-graduate"></i></div>
+                        <div class="data-stat-value" id="data-students-count">0</div>
+                        <div class="data-stat-label">إجمالي الطلاب</div>
+                    </div>
+                    <div class="data-stat-card">
+                        <div class="data-stat-icon" style="color:var(--success);"><i class="fas fa-wallet"></i></div>
+                        <div class="data-stat-value" id="data-payments-count">0</div>
+                        <div class="data-stat-label">عمليات الدفع</div>
+                    </div>
+                    <div class="data-stat-card">
+                        <div class="data-stat-icon" style="color:var(--accent);"><i class="fas fa-file-invoice-dollar"></i></div>
+                        <div class="data-stat-value" id="data-outstanding-count">0</div>
+                        <div class="data-stat-label">البواقي المسجلة</div>
+                    </div>
+                    <div class="data-stat-card">
+                        <div class="data-stat-icon" style="color:var(--danger);"><i class="fas fa-users-slash"></i></div>
+                        <div class="data-stat-value" id="data-absent-count">0</div>
+                        <div class="data-stat-label">طلاب غائبون</div>
+                    </div>
+                </div>
+
+                <!-- إجراءات البيانات -->
+                <div class="data-actions-grid">
+                    <div class="data-action-card">
+                        <div class="data-action-icon"><i class="fas fa-download"></i></div>
+                        <div class="data-action-title">تصدير نسخة احتياطية</div>
+                        <div class="data-action-desc">احفظ نسخة كاملة من جميع بياناتك في ملف JSON.</div>
+                        <button class="data-action-btn primary" onclick="backupDB()">
+                            <i class="fas fa-download"></i> تصدير الآن
+                        </button>
+                    </div>
+                    <div class="data-action-card">
+                        <div class="data-action-icon"><i class="fas fa-upload"></i></div>
+                        <div class="data-action-title">استعادة نسخة احتياطية</div>
+                        <div class="data-action-desc">استعد بياناتك من ملف نسخة احتياطية سابق.</div>
+                        <button class="data-action-btn secondary" onclick="document.getElementById('restore-file').click()">
+                            <i class="fas fa-upload"></i> استعادة البيانات
+                        </button>
+                        <input type="file" id="restore-file" hidden accept=".json" onchange="restoreDBWithMessages(this)">
+                    </div>
+                    <div class="data-action-card">
+                        <div class="data-action-icon"><i class="fas fa-file-excel"></i></div>
+                        <div class="data-action-title">تصدير إلى Excel</div>
+                        <div class="data-action-desc">قم بتحميل بيانات الطلاب بتنسيق Excel.</div>
+                        <button class="data-action-btn primary" onclick="exportExcel()">
+                            <i class="fas fa-file-excel"></i> تصدير Excel
+                        </button>
+                    </div>
+                    <div class="data-action-card">
+                        <div class="data-action-icon"><i class="fas fa-sync-alt"></i></div>
+                        <div class="data-action-title">تحديث وإعادة ضبط</div>
+                        <div class="data-action-desc">قم بتحديث التطبيق وإعادة ضبط الذاكرة المؤقتة.</div>
+                        <button class="data-action-btn primary" onclick="refreshApplication()" style="background: linear-gradient(135deg, #10b981, #059669);">
+                            <i class="fas fa-sync-alt"></i> تحديث التطبيق
+                        </button>
+                    </div>
+                </div>
+
+                <!-- زر إعادة ضبط مصنع -->
+                <div class="factory-reset-container">
+                    <button class="factory-reset-btn" onclick="factoryReset()">
+                        <i class="fas fa-exclamation-triangle"></i> إعادة ضبط مصنع
+                    </button>
+                    <p style="color:var(--text-light); font-size:0.95rem; margin-top:15px; font-weight: 600;">
+                        ⚠️ تحذير: سيتم حذف جميع البيانات وإعادة التطبيق إلى حالته الأصلية!
+                    </p>
+                </div>
+
+                <!-- معلومات مهمة -->
+                <div class="card" style="margin-top: 30px; background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border-color: #38bdf8;">
+                    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                        <i class="fas fa-info-circle" style="font-size: 2rem; color: #0ea5e9;"></i>
+                        <h3 style="margin: 0; color: #0c4a6e; font-size: 1.3rem;">معلومات مهمة عن إدارة البيانات</h3>
+                    </div>
+                    <div style="color: #475569; line-height: 1.8;">
+                        <p style="margin-bottom: 15px;"><strong style="color: #0c4a6e;">💡 نصائح مهمة:</strong></p>
+                        <ul style="padding-right: 25px; margin-bottom: 20px;">
+                            <li style="margin-bottom: 8px;">قم بعمل نسخة احتياطية أسبوعياً لحماية بياناتك</li>
+                            <li style="margin-bottom: 8px;">احفظ ملفات النسخ الاحتياطي في مكان آمن</li>
+                            <li style="margin-bottom: 8px;">قبل استعادة بيانات، تأكد من النسخة الاحتياطية صحيحة</li>
+                            <li>يمكنك تصدير البيانات إلى Excel أو PDF لمشاركتها أو طباعتها</li>
+                        </ul>
+                        <p style="margin-bottom: 15px;"><strong style="color: #991b1b;">⚠️ تحذيرات:</strong></p>
+                        <ul style="padding-right: 25px;">
+                            <li style="margin-bottom: 8px;">استعادة البيانات ستحذف جميع البيانات الحالية</li>
+                            <li style="margin-bottom: 8px;">تأكد من حفظ نسخة احتياطية قبل الاستعادة</li>
+                            <li style="margin-bottom: 8px;">البيانات المحذوفة لا يمكن استعادتها</li>
+                            <li>إعادة الضبط المصنع ستزيل جميع البيانات بشكل نهائي</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ==================== Modals ==================== -->
+
+    <!-- كشف الحساب Modal -->
+    <div class="modal-overlay" id="history-modal">
+        <div class="modal">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h3 style="margin:0; font-size: 1.3rem;" id="h-title">كشف حساب</h3>
+                <button onclick="closeModal()" style="background:none; border:none; font-size:1.3rem; cursor:pointer; color:var(--text-light); width: 40px; height: 40px; border-radius: 50%; transition: all 0.3s;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="history-container" id="h-body"></div>
+            <div style="margin-top:20px; padding-top:20px; border-top:2px solid var(--border);">
+                <div style="font-weight:900; color:var(--primary); font-size:1.3rem; display:flex; justify-content:space-between; padding: 15px; background: var(--bg); border-radius: 12px;">
+                    <span>الإجمالي:</span>
+                    <span id="h-total">0 ج</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- سجل البواقي Modal -->
+    <div class="modal-overlay" id="outstanding-history-modal">
+        <div class="modal">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h3 style="margin:0; font-size: 1.3rem;" id="oh-title">سجل البواقي</h3>
+                <button onclick="closeOutstandingModal()" style="background:none; border:none; font-size:1.3rem; cursor:pointer; color:var(--text-light); width: 40px; height: 40px; border-radius: 50%;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div style="max-height:400px; overflow-y:auto; padding:5px;">
+                <table style="width: 100%;">
+                    <thead style="background:var(--bg); position:sticky; top:0; z-index:1;">
+                        <tr><th>م</th><th>التاريخ</th><th>المبلغ</th><th>حذف</th></tr>
+                    </thead>
+                    <tbody id="oh-body"></tbody>
+                </table>
+            </div>
+            <div style="margin-top:20px; padding-top:20px; border-top:2px solid var(--border);">
+                <div style="font-weight:900; color:var(--primary); font-size:1.2rem; padding: 15px; background: var(--bg); border-radius: 12px; text-align: center;">
+                    إجمالي البواقي: <span id="oh-total">0</span> ج
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال إعدادات التليجرام -->
+    <div class="modal-overlay" id="telegram-config-modal" style="display:none;">
+        <div class="modal" style="max-width: 600px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h3 style="margin:0; font-size: 1.3rem;"><i class="fab fa-telegram" style="margin-left: 10px;"></i> إعدادات Telegram</h3>
+                <button onclick="closeTelegramConfigModal()" style="background:none; border:none; font-size:1.3rem; cursor:pointer; color:var(--text-light); width: 40px; height: 40px; border-radius: 50%;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div style="max-height:400px; overflow-y:auto; padding-right:5px;">
+                <div style="background:var(--bg); border-radius:12px; padding:20px; margin-bottom:15px; border:1px solid var(--border);">
+                    <h4 style="margin-bottom: 15px;"><span style="display: inline-flex; align-items: center; justify-content: center; width: 35px; height: 35px; background: var(--primary); color: white; border-radius: 50%; font-weight: 900; margin-left: 10px;">1</span> إنشاء بوت Telegram</h4>
+                    <div style="line-height: 1.8;">
+                        <p>1. ابحث عن <strong>@BotFather</strong> في Telegram</p>
+                        <p>2. أرسل الأمر: <code style="background: #1f2937; color: white; padding: 5px 10px; border-radius: 6px;">/newbot</code></p>
+                        <p>3. اتبع التعليمات لإنشاء بوت جديد</p>
+                        <p>4. احفظ الـ <strong>Bot Token</strong></p>
+                    </div>
+                </div>
+                <div style="background:var(--bg); border-radius:12px; padding:20px; margin-bottom:15px; border:1px solid var(--border);">
+                    <h4 style="margin-bottom: 15px;"><span style="display: inline-flex; align-items: center; justify-content: center; width: 35px; height: 35px; background: var(--primary); color: white; border-radius: 50%; font-weight: 900; margin-left: 10px;">2</span> الحصول على Chat ID</h4>
+                    <div style="line-height: 1.8;">
+                        <p>1. ابحث عن بوت <strong>@userinfobot</strong></p>
+                        <p>2. أرسل أي رسالة للبوت</p>
+                        <p>3. سيرد البوت برقم <strong>ID</strong> خاص بك</p>
+                    </div>
+                </div>
+                <div style="background:var(--bg); border-radius:12px; padding:20px; margin-bottom:15px; border:1px solid var(--border);">
+                    <h4 style="margin-bottom: 15px;"><span style="display: inline-flex; align-items: center; justify-content: center; width: 35px; height: 35px; background: var(--primary); color: white; border-radius: 50%; font-weight: 900; margin-left: 10px;">3</span> إضافة البيانات</h4>
+                    <div style="line-height: 1.8;">
+                        <p>1. أدخل <strong>Bot Token</strong> في الحقل المخصص</p>
+                        <p>2. أدخل <strong>Chat ID</strong> في الحقل المخصص</p>
+                        <p>3. اضغط <strong>اختبار الاتصال</strong></p>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top:20px; text-align:center;">
+                <button onclick="closeTelegramConfigModal()" class="btn-action" style="padding:12px 30px; font-size: 1rem;">
+                    <i class="fas fa-check"></i> فهمت
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== Bottom Nav (Mobile) ==================== -->
+    <div class="bottom-nav">
+        <div class="b-item active" onclick="nav('dashboard')"><i class="fas fa-chart-pie"></i> الرئيسية</div>
+        <div class="b-item" onclick="nav('payments')"><i class="fas fa-wallet"></i> المدفوعات</div>
+        <div class="b-item" onclick="nav('outstanding')"><i class="fas fa-file-invoice-dollar"></i> البواقي</div>
+        <div class="b-item" onclick="nav('students')"><i class="fas fa-user-graduate"></i> الطلاب</div>
+        <div class="b-item" onclick="nav('months')"><i class="fas fa-calendar-check"></i> الشهور</div>
+        <div class="b-item" onclick="nav('data')"><i class="fas fa-database"></i> البيانات</div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast">
+        <i class="fas fa-check-circle"></i> 
+        <span id="t-msg">تم بنجاح</span>
+    </div>
+
+    <!-- App Logic -->
+    <script src="js/app.js"></script>
+</body>
+</html>
